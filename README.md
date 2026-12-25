@@ -91,12 +91,17 @@ curl -fL -C - -o "$file" "$base/$repo/releases/download/$tag/$file"
 
 ### Docker Compose
 
+`main` 分支通过测试后，GitHub Actions 将 Linux amd64、arm64 镜像发布到 `ghcr.io/lolia-frp/loliaghproxy`，标签为 `latest` 和 `sha-<完整提交 SHA>`。若镜像为私有包，请先用有读取权限的账号登录 `ghcr.io`。镜像拉取凭据与服务运行时的 `GITHUB_TOKEN` 无关。
+
 ```sh
 cp config.example.yaml config.yaml
-# 容器内保持 0.0.0.0:8080；如需 Token，在宿主机导出 GITHUB_TOKEN
-docker compose up -d --build
+# 配置 github.whitelist，容器内保持 0.0.0.0:8080
+docker compose pull
+docker compose up -d --no-build
 docker compose logs -f
 ```
+
+如需从源码本地构建而不拉取预构建镜像，运行 `docker compose up -d --build --pull never`。
 
 [Dockerfile](Dockerfile) 使用多阶段构建，容器以非 root 用户运行。[docker-compose.yaml](docker-compose.yaml) 仅在宿主机 `127.0.0.1:8080` 发布端口，挂载 `./config.yaml` 和持久化缓存卷。使用自己的绑定目录时确保 UID/GID 10001 可写，配置文件可读。
 
