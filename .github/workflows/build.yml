@@ -1,0 +1,46 @@
+name: Build
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24.x'
+      - run: go test -race ./...
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - name: Build Linux ${{ matrix.arch }}
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          go build -trimpath -ldflags='-s -w' -o loliaghproxy .
+          tar czf "loliaghproxy-linux-$GOARCH.tar.gz" loliaghproxy LICENSE config.example.yaml deploy
+      - uses: actions/upload-artifact@v6
+        with:
+          name: loliaghproxy-linux-${{ matrix.arch }}
+          path: loliaghproxy-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0

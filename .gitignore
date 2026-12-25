@@ -1,0 +1,7 @@
+/loliaghproxy
+/dist/
+/config.yaml
+/.env
+/cache/
+*.test
+*.out

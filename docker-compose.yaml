@@ -1,0 +1,24 @@
+services:
+  loliaghproxy:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - GITHUB_TOKEN
+    volumes:
+      - type: bind
+        source: ./config.yaml
+        target: /etc/loliaghproxy/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - cache:/var/cache/loliaghproxy
+
+volumes:
+  cache:

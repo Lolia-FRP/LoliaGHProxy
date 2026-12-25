@@ -1,0 +1,35 @@
+server:
+  # 容器内监听所有接口；使用本机反向代理时改为 127.0.0.1:8080。
+  listen: "0.0.0.0:8080"
+  redirect: "https://lolia.link"
+
+github:
+  # 仅填环境变量名，不要在此填写令牌。设为 "" 可禁用服务端令牌。
+  token_env: "GITHUB_TOKEN"
+  # 默认不放行任何仓库。按需添加 owner/repo，忽略大小写，* 不跨越 /。
+  whitelist: []
+
+cache:
+  enabled: true
+  # 独占、可写的缓存目录，容器或服务重启后需保留。
+  directory: "/var/cache/loliaghproxy"
+  # 正整数，默认单位为字节；KB、MB、GB、TB 均按 1024 进位，也可写成 KiB 等。
+  max_size: "50GB"
+  max_file_size: "5GB"
+  # 时间使用 Go 时长格式，例如 30s、10m、24h。
+  release_ttl: "720h"
+  latest_ttl: "60s"
+  api_ttl: "60s"
+  memory_size: "64MB"
+  cleanup_interval: "10m"
+  # 回源失败时最多再使用过期缓存的时间，设为 0s 可关闭。
+  stale_if_error: "24h"
+
+upstream:
+  # 留空直连；可填 socks5://127.0.0.1:1080 或 socks5://user:password@host:1080。
+  # 本地解析并校验 GitHub 目标 IP，代理不可用时不回退直连。
+  socks5_proxy: ""
+  max_concurrent: 16
+  connect_timeout: "10s"
+  response_header_timeout: "30s"
+  idle_timeout: "90s"

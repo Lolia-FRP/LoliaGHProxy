@@ -1,0 +1,31 @@
+[Unit]
+Description=LoliaGHProxy GitHub download proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=loliaghproxy
+Group=loliaghproxy
+EnvironmentFile=-/etc/loliaghproxy/env
+ExecStart=/usr/local/bin/loliaghproxy -config /etc/loliaghproxy/config.yaml
+CacheDirectory=loliaghproxy
+CacheDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
